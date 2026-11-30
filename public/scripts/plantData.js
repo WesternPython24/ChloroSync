@@ -53,6 +53,9 @@ function updatePlantData(NODE_ID, plantData) {
     if (plantData.groundMoisture !== undefined) {
         updateGroundMoistureData(plantSection, plantData.groundMoisture);
     }
+    if (plantData.lightLevel !== undefined) {
+        updateLightData(plantSection, plantData.lightLevel);
+    }
     
     
 }
@@ -69,6 +72,12 @@ function updateHumidityData(plantSection, newHumidity) {
     console.log(`Updating plant section ${plantSection.id} data`);
     const currHumidityElement = plantSection.querySelector('.humidityValue');
     currHumidityElement.textContent = newHumidity;
+}
+
+function updateLightData(plantSection, newLight) {
+    console.log(`Updating plant section ${plantSection.id} data`);
+    const currLightElement = plantSection.querySelector('.lightValue');
+    currLightElement.textContent = newLight;
 }
 
 function updateGroundMoistureData(plantSection, newGroundMoisture) {
@@ -98,6 +107,7 @@ function updateGroundMoistureData(plantSection, newGroundMoisture) {
         } else if(newGroundMoisture[i] == 0) {
             groundMoistureValue = 'WET';
         }
+        else groundMoistureValue = newGroundMoisture[i];
         currGroundMoistureElement.querySelector('.value').textContent = groundMoistureValue;
     }
 }
