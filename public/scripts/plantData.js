@@ -60,8 +60,6 @@ function updatePlantData(NODE_ID, plantData) {
     
 }
 
-
-
 function updateTempData(plantSection, newTemp) {
     console.log(`Updating plant section ${plantSection.id} data`);
     const currTempElement = plantSection.querySelector('.temperatureValue');

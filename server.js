@@ -13,6 +13,7 @@ const websocketServer = new WebSocket.Server({ server: server });
 console.log('WebSocket server is running on ws://localhost:' + PORT);
 
 websocketServer.on('connection', (ws, req) => {
+  const params = new URL(req.url, 'http://localhost').searchParams;
   console.log('\nRequest URL:', req.url);
 
   if(req.url.includes('browser')) {
@@ -31,7 +32,20 @@ websocketServer.on('connection', (ws, req) => {
     }
     ws.type = 'data-node';
     ws.NODE_ID = nodeId;
-    console.log( new Date().toLocaleString() + ` Data node client connected \n` );
+    console.log( new Date().toLocaleString() + ` Data node client connected \n` + `NODE_ID: ${nodeId}` );
+  }
+
+  if(params.get('type') === 'FRONT_END_SERVER') {
+    ws.type = 'FRONT_END_SERVER';
+    const SERVER_ID = params.get('SERVER_ID');
+    const SERVER_KEY = params.get('SERVER_KEY');
+    if (!SERVER_ID || !SERVER_KEY || NODE_WHITE_LIST[SERVER_ID] !== SERVER_KEY) {
+      console.log( '\n' + new Date().toLocaleString() + ` Invalid server credentials for SERVER_ID: ${SERVER_ID} \n`);
+      ws.close(1008, 'Invalid server credentials');
+      return;
+    }
+    console.log( new Date().toLocaleString() + ` Front-end server client connected \n` + `SERVER_ID: ${SERVER_ID}` );
+
   }
 
   ws.on('message', (message) => {
@@ -45,7 +59,7 @@ websocketServer.on('connection', (ws, req) => {
     message = JSON.stringify(jsonData);
 
     websocketServer.clients.forEach((client) => {
-      if (client.readyState === WebSocket.OPEN && client.type === 'browser') {
+      if (client.readyState === WebSocket.OPEN && (client.type === 'browser' || client.type === 'FRONT_END_SERVER')) {
         console.log( `Sending: ${message} to frontend clients \n`);
         client.send(message);
       }
