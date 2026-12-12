@@ -35,8 +35,8 @@ websocketServer.on('connection', (ws, req) => {
     console.log( new Date().toLocaleString() + ` Data node client connected \n` + `NODE_ID: ${nodeId}` );
   }
 
-  if(params.get('type') === 'FRONT_END_SERVER') {
-    ws.type = 'FRONT_END_SERVER';
+  if(params.get('type') === 'WEBSERVER') {
+    ws.type = 'WEBSERVER';
     const SERVER_ID = params.get('SERVER_ID');
     const SERVER_KEY = params.get('SERVER_KEY');
     if (!SERVER_ID || !SERVER_KEY || NODE_WHITE_LIST[SERVER_ID] !== SERVER_KEY) {
@@ -59,7 +59,7 @@ websocketServer.on('connection', (ws, req) => {
     message = JSON.stringify(jsonData);
 
     websocketServer.clients.forEach((client) => {
-      if (client.readyState === WebSocket.OPEN && (client.type === 'browser' || client.type === 'FRONT_END_SERVER')) {
+      if (client.readyState === WebSocket.OPEN && (client.type === 'browser' || client.type === 'WEBSERVER')) {
         console.log( `Sending: ${message} to frontend clients \n`);
         client.send(message);
       }
